@@ -1,28 +1,22 @@
 package leetcode
 
-// Issue #32 — LC #304: Range Sum Query 2D - Immutable (0-indexed m x n Prefix Sum)
+// Issue #32 — LC #304: Range Sum Query 2D - Immutable (0-indexed single-loop m x n Prefix Sum)
 class NumMatrix(matrix: Array<IntArray>) {
-    private val prefix: Array<IntArray>
+    private var prefix: Array<IntArray> = emptyArray()
 
     init {
-        val m = matrix.size
-        val n = if (m == 0) 0 else matrix[0].size
-        prefix = Array(m) { IntArray(n) }
+        if (matrix.isNotEmpty() && matrix[0].isNotEmpty()) {
+            val m = matrix.size
+            val n = matrix[0].size
+            prefix = Array(m) { IntArray(n) }
 
-        if (m > 0 && n > 0) {
-            prefix[0][0] = matrix[0][0]
-            for (c in 1..<n) {
-                prefix[0][c] = prefix[0][c - 1] + matrix[0][c]
-            }
-            for (r in 1..<m) {
-                prefix[r][0] = prefix[r - 1][0] + matrix[r][0]
-            }
-            for (r in 1..<m) {
-                for (c in 1..<n) {
-                    prefix[r][c] = matrix[r][c] +
-                        prefix[r - 1][c] +
-                        prefix[r][c - 1] -
-                        prefix[r - 1][c - 1]
+            for (i in 0..<m) {
+                for (j in 0..<n) {
+                    val top = if (i > 0) prefix[i - 1][j] else 0
+                    val left = if (j > 0) prefix[i][j - 1] else 0
+                    val topLeft = if (i > 0 && j > 0) prefix[i - 1][j - 1] else 0
+
+                    prefix[i][j] = matrix[i][j] + top + left - topLeft
                 }
             }
         }
@@ -33,6 +27,7 @@ class NumMatrix(matrix: Array<IntArray>) {
         val top = if (row1 > 0) prefix[row1 - 1][col2] else 0
         val left = if (col1 > 0) prefix[row2][col1 - 1] else 0
         val topLeft = if (row1 > 0 && col1 > 0) prefix[row1 - 1][col1 - 1] else 0
+
         return total - top - left + topLeft
     }
 }
