@@ -12,14 +12,21 @@ class NumMatrix(matrix: Array<IntArray>) {
 
             for (i in 0..<m) {
                 for (j in 0..<n) {
-                    prefix[i][j] = matrix[i][j] + get(i - 1, j) + get(i, j - 1) - get(i - 1, j - 1)
+                    val top = get(i - 1, j)
+                    val left = get(i, j - 1)
+                    val topLeft = get(i - 1, j - 1)
+                    prefix[i][j] = matrix[i][j] + top + left - topLeft
                 }
             }
         }
     }
 
     fun sumRegion(row1: Int, col1: Int, row2: Int, col2: Int): Int {
-        return get(row2, col2) - get(row1 - 1, col2) - get(row2, col1 - 1) + get(row1 - 1, col1 - 1)
+        val total = get(row2, col2)
+        val top = get(row1 - 1, col2)
+        val left = get(row2, col1 - 1)
+        val topLeft = get(row1 - 1, col1 - 1)
+        return total - top - left + topLeft
     }
 
     private fun get(r: Int, c: Int): Int =
