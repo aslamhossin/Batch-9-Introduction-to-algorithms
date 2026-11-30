@@ -1,6 +1,6 @@
 package leetcode
 
-// Issue #32 — LC #304: Range Sum Query 2D - Immutable (0-indexed single-loop m x n Prefix Sum)
+// Issue #32 — LC #304: Range Sum Query 2D - Immutable (0-indexed m x n Prefix Sum + helper)
 class NumMatrix(matrix: Array<IntArray>) {
     private var prefix: Array<IntArray> = emptyArray()
 
@@ -12,24 +12,18 @@ class NumMatrix(matrix: Array<IntArray>) {
 
             for (i in 0..<m) {
                 for (j in 0..<n) {
-                    val top = if (i > 0) prefix[i - 1][j] else 0
-                    val left = if (j > 0) prefix[i][j - 1] else 0
-                    val topLeft = if (i > 0 && j > 0) prefix[i - 1][j - 1] else 0
-
-                    prefix[i][j] = matrix[i][j] + top + left - topLeft
+                    prefix[i][j] = matrix[i][j] + get(i - 1, j) + get(i, j - 1) - get(i - 1, j - 1)
                 }
             }
         }
     }
 
     fun sumRegion(row1: Int, col1: Int, row2: Int, col2: Int): Int {
-        val total = prefix[row2][col2]
-        val top = if (row1 > 0) prefix[row1 - 1][col2] else 0
-        val left = if (col1 > 0) prefix[row2][col1 - 1] else 0
-        val topLeft = if (row1 > 0 && col1 > 0) prefix[row1 - 1][col1 - 1] else 0
-
-        return total - top - left + topLeft
+        return get(row2, col2) - get(row1 - 1, col2) - get(row2, col1 - 1) + get(row1 - 1, col1 - 1)
     }
+
+    private fun get(r: Int, c: Int): Int =
+        if (r < 0 || c < 0) 0 else prefix[r][c]
 }
 
 fun main() {
